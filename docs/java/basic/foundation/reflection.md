@@ -55,7 +55,7 @@ public class ReflectDemo {
 
 ## 获取Class对象
 
-* Class.forName()  @param className the fully qualified name of the desired class.
+* Class.forName() 会触发类的初始化
 * 类名.class  适合在编译前就知道操作的Class
 * 对象.getClass()
 
@@ -69,7 +69,6 @@ Class<?> clazz = Class.forName("com.jasper.reflection.Person");
 
 ```
 
-* 类加载器(系统类加载器 应用类加载器）
 
 ```java
 Class<?> clazz1 = ClassLoader.getSystemClassLoader().loadClass("com.jasper.reflection.Person");

@@ -10,7 +10,7 @@ JVM 前面已经把类加载进来了，也准备好了类变量的存储空间�
 ## 初始化
 
 1. new User  new 对象
-2. User.a  访问静态变量 不是final 
+2. User.a  读取或修改非编译期常量的静态变量(public static final int D = getValue();这不算)
 3. User.method 调用静态方法
 4. class.forName("user")
 
