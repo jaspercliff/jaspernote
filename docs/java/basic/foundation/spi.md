@@ -4,6 +4,8 @@ Java SPI (Service Provider Interface) 是 Java 提供的一种服务发现机制
 简单来说，它能让你的程序在运行时动态地寻找并
 加载某个接口的实现类，而不需要在代码里硬编码（Hardcode）具体的实现。
 
+jdbc 现在也是spi实现 之前需要class.forName 加载
+
 这正是 “面向接口编程” 的一种极致体现：解耦。
 
 1. SPI 的核心原理
