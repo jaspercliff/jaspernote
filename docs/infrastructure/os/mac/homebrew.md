@@ -12,6 +12,8 @@ Cellar 是存放所有已安装软件包的地方，而 opt 提供了一种便�
 
 - brew services  / brew services list  # 查看服务列表
 - brew services start service  # 启动服务
+- brew services stop valkey # stop 
+- brew services info valkey # 查看是否运行等
 
 
 brew --prefix jmeter  返回jmeter在系统的安装位置 
