@@ -5,9 +5,20 @@ import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
 import HomepageFeatures from '@site/src/components/HomepageFeatures';
 import Heading from '@theme/Heading';
-import useGlobalData from '@docusaurus/useGlobalData';
+import { usePluginData } from '@docusaurus/useGlobalData';
 
 import styles from './index.module.css';
+
+type RecentBlogPost = {
+  id: string;
+  permalink: string;
+  title: string;
+  description: string;
+  date: string;
+  readingTime?: number;
+  frontMatter: { image?: string };
+  tags: { label: string }[];
+};
 
 function HomepageHeader() {
   const { siteConfig } = useDocusaurusContext();
@@ -42,11 +53,10 @@ function HomepageHeader() {
 
 function LatestBlogPosts() {
   try {
-    const globalData = useGlobalData();
-    const blogData = globalData['docusaurus-plugin-content-blog']?.['default'];
-    const blogList = blogData?.blogListPaginated;
-    const blogPosts = blogList?.posts || [];
-    const recentPosts = blogPosts.slice(0, 6);
+    const blogData = usePluginData('recent-blog-posts') as
+      | { posts?: RecentBlogPost[] }
+      | undefined;
+    const recentPosts = blogData?.posts ?? [];
 
     if (recentPosts.length === 0) {
       return (
@@ -73,7 +83,7 @@ function LatestBlogPosts() {
             最新文章
           </Heading>
           <div className={styles.postsGrid}>
-            {recentPosts.map((post: any) => (
+            {recentPosts.map((post) => (
               <article key={post.id} className={styles.postCard}>
                 <Link to={post.permalink} className={styles.postLink}>
                   <div className={styles.postHeader}>
@@ -109,7 +119,7 @@ function LatestBlogPosts() {
                   )}
                   {post.tags && post.tags.length > 0 && (
                     <div className={styles.postTags}>
-                      {post.tags.slice(0, 3).map((tag: any) => (
+                      {post.tags.slice(0, 3).map((tag) => (
                         <span key={tag.label} className={styles.tag}>
                           {tag.label}
                         </span>

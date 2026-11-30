@@ -1,9 +1,40 @@
 import { themes as prismThemes } from 'prism-react-renderer';
-import type { Config } from '@docusaurus/types';
+import type { Config, PluginModule } from '@docusaurus/types';
+import type { BlogContent } from '@docusaurus/plugin-content-blog';
 import type * as Preset from '@docusaurus/preset-classic';
 import { navbar } from './configs/navbar';
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
+
+const recentBlogPostsPlugin: PluginModule = () => ({
+  name: 'recent-blog-posts',
+  allContentLoaded({ allContent, actions }) {
+    const blogContent = allContent['docusaurus-plugin-content-blog']?.default as
+      | BlogContent
+      | undefined;
+
+    actions.setGlobalData({
+      posts: (blogContent?.blogPosts ?? [])
+        .filter((post) => !post.metadata.unlisted)
+        .slice(0, 6)
+        .map((post) => ({
+          id: post.id,
+          permalink: post.metadata.permalink,
+          title: post.metadata.title,
+          description: post.metadata.description,
+          date: post.metadata.date.toISOString(),
+          readingTime: post.metadata.readingTime,
+          frontMatter: {
+            image:
+              typeof post.metadata.frontMatter.image === 'string'
+                ? post.metadata.frontMatter.image
+                : undefined,
+          },
+          tags: post.metadata.tags.map((tag) => ({ label: tag.label })),
+        })),
+    });
+  },
+});
 
 const config: Config = {
   title: 'jaspernote',
@@ -23,7 +54,6 @@ const config: Config = {
     mermaid: true,
   },
   // Set the production url of your site here
-  url: 'https://your-docusaurus-site.example.com',
 
   // GitHub pages deployment config.
   // If you aren't using GitHub pages, you don't need these.
@@ -40,6 +70,7 @@ const config: Config = {
     locales: ['en'],
   },
 
+  plugins: [recentBlogPostsPlugin],
   presets: [
     [
       'classic',
