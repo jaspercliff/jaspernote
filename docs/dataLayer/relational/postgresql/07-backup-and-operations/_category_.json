@@ -1,0 +1,10 @@
+{
+  "label": "07 · 备份与运维",
+  "position": 7,
+  "collapsed": false,
+  "link": {
+    "type": "generated-index",
+    "title": "备份与运维",
+    "description": "逻辑与物理备份、PITR、VACUUM、监控和故障排查。"
+  }
+}

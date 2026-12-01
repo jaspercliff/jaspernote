@@ -1,0 +1,10 @@
+{
+  "label": "08 · 复制与高可用",
+  "position": 8,
+  "collapsed": false,
+  "link": {
+    "type": "generated-index",
+    "title": "复制与高可用",
+    "description": "WAL、流复制、逻辑复制、复制槽和故障切换。"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "label": "09 · 扩展生态",
+  "position": 9,
+  "collapsed": false,
+  "link": {
+    "type": "generated-index",
+    "title": "扩展生态",
+    "description": "常用扩展、PostGIS、pgvector 和扩展管理。"
+  }
+}

@@ -1,0 +1,112 @@
+@startuml
+' MyBatis-Plus 核心对象关系（启动期元数据/注入 + 运行期插件）
+skinparam classAttributeIconSize 0
+skinparam backgroundColor #FFFFFF
+skinparam arrowColor #555555
+
+class MybatisPlusProperties {
+  - String[] mapperLocations
+  - String typeAliasesPackage
+  - GlobalConfig globalConfig
+}
+class GlobalConfig {
+  - DbConfig dbConfig
+  - boolean banner
+  - boolean enableSqlRunner
+  - MetaObjectHandler metaObjectHandler
+  - IdentifierGenerator identifierGenerator
+}
+class DbConfig {
+  - IdType idType
+  - String logicDeleteField
+  - String logicDeleteValue
+  - String logicNotDeleteValue
+  - FieldStrategy insertStrategy
+  - FieldStrategy updateStrategy
+  - FieldStrategy whereStrategy
+}
+class TableInfoHelper {
+  + {static} TableInfo getTableInfo(Class entityClass)
+  + {static} List<TableInfo> getTableInfos()
+}
+class TableInfo {
+  - String tableName
+  - String keyColumn
+  - String keyProperty
+  - IdType idType
+  - boolean withLogicDelete
+  - List<TableFieldInfo> fieldList
+}
+interface ISqlInjector {
+  + void inject(Configuration configuration)
+}
+abstract class AbstractSqlInjector {
+  # abstract List<AbstractMethod> getMethodList(...)
+}
+class DefaultSqlInjector
+class CustomSqlInjector {
+  + List<AbstractMethod> getMethodList(...)
+}
+abstract class AbstractMethod {
+  - String methodName
+  + {abstract} MappedStatement injectMappedStatement(...)
+  # SqlSource createSqlSource(...)
+}
+interface InnerInterceptor {
+  + beforeQuery(...)
+  + beforeUpdate(...)
+}
+class MybatisPlusInterceptor {
+  - List<InnerInterceptor> interceptors
+  + void addInnerInterceptor(InnerInterceptor interceptor)
+}
+interface BaseMapper<T> {
+  + int insert(T entity)
+  + T selectById(Serializable id)
+  + int updateById(T entity)
+  + int deleteById(Serializable id)
+}
+class MappedStatement
+class Configuration {
+  + void addMappedStatement(MappedStatement ms)
+}
+
+MybatisPlusProperties *-- GlobalConfig
+GlobalConfig *-- DbConfig
+GlobalConfig o-- MetaObjectHandler
+GlobalConfig o-- IdentifierGenerator
+
+TableInfoHelper ..> TableInfo : 解析实体生成
+DbConfig ..> TableInfoHelper : 提供全局默认值
+ISqlInjector <|.. AbstractSqlInjector
+AbstractSqlInjector <|-- DefaultSqlInjector
+DefaultSqlInjector <|-- CustomSqlInjector
+AbstractSqlInjector o-- AbstractMethod : getMethodList
+AbstractMethod ..> TableInfo : 读取元数据
+AbstractMethod ..> MappedStatement : 生成
+MappedStatement --> Configuration : 注册
+BaseMapper ..> MappedStatement : statementId 对应
+
+MybatisPlusInterceptor o-- InnerInterceptor : 插件链
+MybatisPlusInterceptor ..> Executor : 原生插件代理
+
+note right of TableInfo
+  启动期解析 @TableName/@TableId
+  @TableField/@TableLogic
+  结果缓存在静态表
+end note
+note right of CustomSqlInjector
+  注册为 Spring Bean
+  即替换 DefaultSqlInjector
+  追加 insertBatchSomeColumn / selectAllDemo
+end note
+note right of MybatisPlusInterceptor
+  运行期在 Executor.query/update
+  前依次调用 InnerInterceptor
+  改写 SQL
+end note
+note bottom of AbstractMethod
+  启动期生成通用 MappedStatement
+  逻辑删除条件在生成时写入
+end note
+@enduml

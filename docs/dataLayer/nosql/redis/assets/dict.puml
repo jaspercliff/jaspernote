@@ -1,0 +1,62 @@
+@startuml
+title Dict 结构类图（渐进式 rehash）
+
+skinparam backgroundColor #FFFFFF
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F5F8FC
+skinparam classBorderColor #3B5566
+skinparam classFontColor #1A2A36
+skinparam arrowColor #3B5566
+skinparam noteBackgroundColor #FFF8E1
+skinparam noteBorderColor #C9A227
+
+class "dict" as Dict {
+  +type : dictType *
+  +privdata : void *
+  +ht[2] : dictht
+  +rehashidx : long
+}
+
+class "dictType" as DictType {
+  +hashFunction : 计算哈希（SipHash）
+  +keyDup : 复制 key
+  +valDup : 复制 value
+  +keyCompare : 比较 key
+  +keyDestructor : 释放 key
+  +valDestructor : 释放 value
+}
+
+class "dictht" as HashTable {
+  +table : dictEntry **
+  +size : unsigned long（2 的幂）
+  +sizemask : size - 1
+  +used : unsigned long
+}
+
+class "dictEntry" as Entry {
+  +key : void *
+  +v : value / u64 / s64
+  +next : dictEntry *
+}
+
+Dict --> DictType : type 指定哈希与释放函数
+Dict *-- HashTable : ht[0] 正常服务
+Dict *-- HashTable : ht[1] rehash 目标
+HashTable "1" *-- "0..*" Entry : bucket 链地址法
+Entry --> Entry : next 冲突链表
+
+note right of Dict
+  渐进式 rehash：
+  1. 分配 ht[1]，rehashidx = 0
+  2. 每次操作迁移 ht[0].table[rehashidx] 一条链表
+  3. rehashidx++ 直到全部迁移
+  4. 释放 ht[0]，ht[1] 变 ht[0]
+end note
+
+note bottom of HashTable
+  扩容触发：负载因子 >= 1
+  缩容触发：负载因子 < 0.1
+  有后台持久化时扩容门槛提高到 5
+end note
+
+@enduml

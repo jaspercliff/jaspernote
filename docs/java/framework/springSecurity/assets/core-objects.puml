@@ -1,0 +1,56 @@
+@startuml core-objects
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+title Spring Security 核心对象关系
+
+interface Principal
+
+class Authentication <<interface>> {
+  +getPrincipal(): Object
+  +getCredentials(): Object
+  +getAuthorities(): Collection~GrantedAuthority~
+  +isAuthenticated(): boolean
+}
+
+class SecurityContext <<interface>> {
+  +getAuthentication(): Authentication
+  +setAuthentication(authentication: Authentication): void
+}
+
+class SecurityContextHolder {
+  +{static} getContext(): SecurityContext
+  +{static} setContext(context: SecurityContext): void
+  +{static} clearContext(): void
+}
+
+interface UserDetails {
+  +getUsername(): String
+  +getPassword(): String
+  +getAuthorities(): Collection~GrantedAuthority~
+  +isEnabled(): boolean
+}
+
+interface UserDetailsService {
+  +loadUserByUsername(username: String): UserDetails
+}
+
+interface PasswordEncoder {
+  +encode(rawPassword: CharSequence): String
+  +matches(rawPassword: CharSequence, encodedPassword: String): boolean
+}
+
+interface GrantedAuthority <<interface>> {
+  +getAuthority(): String
+}
+
+class UsernamePasswordAuthenticationToken
+
+Principal <|.. Authentication
+Authentication <|.. UsernamePasswordAuthenticationToken
+UsernamePasswordAuthenticationToken o-- GrantedAuthority
+SecurityContext o-- Authentication
+SecurityContextHolder --> SecurityContext : ThreadLocal
+UserDetails o-- GrantedAuthority
+UserDetailsService ..> UserDetails : 加载
+PasswordEncoder ..> UserDetails : 校验密码
+@enduml

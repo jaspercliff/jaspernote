@@ -1,0 +1,93 @@
+@startuml
+' MyBatis 四大核心对象类图
+skinparam classAttributeIconSize 0
+skinparam backgroundColor #FFFFFF
+skinparam arrowColor #555555
+
+interface Executor {
+  + int update(MappedStatement ms, Object parameter)
+  + <E> List<E> query(MappedStatement ms, Object parameter, RowBounds rb, ResultHandler rh)
+  + void commit(boolean required)
+  + void rollback(boolean required)
+  + CacheKey createCacheKey(...)
+  + void clearLocalCache()
+}
+
+abstract class BaseExecutor {
+  # Cache localCache
+  # Transaction transaction
+  + {abstract} int doUpdate(...)
+  + {abstract} <E> List<E> doQuery(...)
+}
+
+class SimpleExecutor
+class ReuseExecutor {
+  # Map<String, Statement> statementMap
+}
+class BatchExecutor {
+  # List<Statement> statementList
+}
+class CachingExecutor {
+  - Executor delegate
+  - TransactionalCacheManager tcm
+}
+
+interface StatementHandler {
+  + Statement prepare(Connection conn, Integer timeout)
+  + void parameterize(Statement stmt)
+  + <E> List<E> query(Statement stmt, ResultHandler<E> rh)
+  + int update(Statement stmt)
+}
+abstract class BaseStatementHandler {
+  # ParameterHandler parameterHandler
+  # ResultSetHandler resultSetHandler
+}
+class SimpleStatementHandler
+class PreparedStatementHandler
+class CallableStatementHandler
+class RoutingStatementHandler {
+  - StatementHandler delegate
+}
+
+interface ParameterHandler {
+  + Object getParameterObject()
+  + void setParameters(PreparedStatement ps)
+}
+class DefaultParameterHandler
+
+interface ResultSetHandler {
+  + <E> List<E> handleResultSets(Statement stmt)
+  + void handleOutputParameters(CallableStatement cs)
+}
+class DefaultResultSetHandler
+
+Executor <|.. BaseExecutor
+BaseExecutor <|-- SimpleExecutor
+BaseExecutor <|-- ReuseExecutor
+BaseExecutor <|-- BatchExecutor
+Executor <|.. CachingExecutor
+CachingExecutor o-- Executor : delegate
+
+StatementHandler <|.. BaseStatementHandler
+BaseStatementHandler <|-- SimpleStatementHandler
+BaseStatementHandler <|-- PreparedStatementHandler
+BaseStatementHandler <|-- CallableStatementHandler
+StatementHandler <|.. RoutingStatementHandler
+RoutingStatementHandler o-- StatementHandler : delegate
+
+BaseStatementHandler o-- ParameterHandler
+BaseStatementHandler o-- ResultSetHandler
+ParameterHandler <|.. DefaultParameterHandler
+ResultSetHandler <|.. DefaultResultSetHandler
+
+Executor ..> StatementHandler : 创建并使用
+BaseExecutor o-- Cache : localCache
+note right of CachingExecutor
+  二级缓存入口
+  包装真正的 Executor
+end note
+note right of BaseExecutor
+  一级缓存 localCache
+  作用域 SqlSession
+end note
+@enduml

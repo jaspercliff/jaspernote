@@ -1,0 +1,10 @@
+{
+  "label": "10 · 常见问题",
+  "position": 10,
+  "collapsed": false,
+  "link": {
+    "type": "generated-index",
+    "title": "PostgreSQL 常见问题",
+    "description": "连接、权限、锁、性能、磁盘和恢复模式等常见错误。"
+  }
+}

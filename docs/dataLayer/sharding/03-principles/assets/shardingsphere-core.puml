@@ -1,0 +1,120 @@
+@startuml
+' ShardingSphere-JDBC 5.5.3 核心类关系（概念视图）
+' 仅列真实类名与职责，不标注具体方法签名
+skinparam classAttributeIconSize 0
+skinparam backgroundColor #FFFFFF
+skinparam arrowColor #555555
+
+class ShardingSphereDriver {
+}
+note right of ShardingSphereDriver
+  JDBC 驱动入口
+  jdbc:shardingsphere:classpath:sharding.yml
+end note
+
+class ShardingSphereDataSource {
+}
+note right of ShardingSphereDataSource
+  应用可见的逻辑数据源
+  持有规则、执行引擎与连接会话
+end note
+
+class ShardingSphereConnection {
+}
+note right of ShardingSphereConnection
+  逻辑连接
+  一次请求的执行上下文
+end note
+
+class SQLParserEngine {
+}
+note right of SQLParserEngine
+  步骤 1：词法与语法解析
+  产出抽象语法树
+end note
+
+interface SQLStatement {
+}
+note right of SQLStatement
+  AST 根节点
+  携带表、条件、排序、分页等信息
+end note
+
+interface SQLRouter {
+}
+class ShardingSQLRouter {
+}
+note right of ShardingSQLRouter
+  步骤 2：按分片键值计算数据节点
+  SHARDING 规则下的路由实现
+end note
+
+class RouteContext {
+}
+note right of RouteContext
+  路由结果
+  命中的数据源与真实表集合
+end note
+
+interface SQLRewriteContextDecorator {
+}
+note right of SQLRewriteContextDecorator
+  步骤 3：改写上下文装饰器
+  逻辑表换真实表，补主键与分页
+end note
+
+class SQLRewriteContext {
+}
+class SQLRewriteResult {
+}
+note right of SQLRewriteResult
+  改写后的真实 SQL 与参数
+end note
+
+interface SQLExecuteEngine {
+}
+note right of SQLExecuteEngine
+  步骤 4：执行引擎
+  连接限制 / 内存限制两种模式
+end note
+
+interface QueryResult {
+}
+note right of QueryResult
+  每个数据节点返回的原始结果
+end note
+
+interface MergedResult {
+}
+note bottom of MergedResult
+  步骤 5：统一归并入口
+  屏蔽单节点与多节点差异
+end note
+
+class OrderByMergedResult {
+}
+class PaginationMergedResult {
+}
+class AggregationMergedResult {
+}
+class GroupByMergedResult {
+}
+
+ShardingSphereDriver ..> ShardingSphereDataSource : 创建
+ShardingSphereDataSource o-- ShardingSphereConnection
+ShardingSphereConnection ..> SQLParserEngine : 1 解析
+SQLParserEngine ..> SQLStatement : 产出 AST
+SQLStatement ..> SQLRouter : 2 路由
+SQLRouter <|.. ShardingSQLRouter
+SQLRouter ..> RouteContext : 产出
+RouteContext ..> SQLRewriteContextDecorator : 3 改写
+SQLRewriteContextDecorator ..> SQLRewriteContext
+SQLRewriteContext ..> SQLRewriteResult : 产出
+SQLRewriteResult ..> SQLExecuteEngine : 4 执行
+SQLExecuteEngine ..> QueryResult : 产出
+QueryResult ..> MergedResult : 5 归并
+MergedResult <|.. OrderByMergedResult
+MergedResult <|.. PaginationMergedResult
+MergedResult <|.. AggregationMergedResult
+MergedResult <|.. GroupByMergedResult
+@enduml

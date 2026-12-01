@@ -1,0 +1,44 @@
+@startuml
+' TypeHandler 类型体系类图
+skinparam classAttributeIconSize 0
+skinparam backgroundColor #FFFFFF
+
+interface TypeHandler<T> {
+  + void setParameter(PreparedStatement ps, int i, T parameter, JdbcType jdbcType)
+  + T getResult(ResultSet rs, String columnName)
+  + T getResult(CallableStatement cs, int columnIndex)
+}
+
+abstract class BaseTypeHandler<T> {
+  # Class<T> type
+  + {abstract} void setNonNullParameter(...)
+  + {abstract} T getNullableResult(...)
+}
+
+class StringTypeHandler
+class IntegerTypeHandler
+class DateTypeHandler
+class EnumTypeHandler
+class EnumOrdinalTypeHandler
+class JsonTypeHandler<T>
+
+TypeHandler <|.. BaseTypeHandler
+BaseTypeHandler <|-- StringTypeHandler
+BaseTypeHandler <|-- IntegerTypeHandler
+BaseTypeHandler <|-- DateTypeHandler
+BaseTypeHandler <|-- EnumTypeHandler
+BaseTypeHandler <|-- EnumOrdinalTypeHandler
+BaseTypeHandler <|-- JsonTypeHandler
+
+note right of EnumTypeHandler
+  存枚举 name 字符串
+  默认枚举处理器
+end note
+note right of EnumOrdinalTypeHandler
+  存枚举 ordinal 数字
+  增删枚举值会导致数据错乱
+end note
+note bottom of JsonTypeHandler
+  自定义: JSON 字段映射
+end note
+@enduml

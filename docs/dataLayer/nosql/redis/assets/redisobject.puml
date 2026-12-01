@@ -1,0 +1,67 @@
+@startuml
+title RedisObject 结构类图（type 与 encoding 分离）
+
+skinparam backgroundColor #FFFFFF
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F5F8FC
+skinparam classBorderColor #3B5566
+skinparam classFontColor #1A2A36
+skinparam arrowColor #3B5566
+skinparam noteBackgroundColor #FFF8E1
+skinparam noteBorderColor #C9A227
+
+class "redisObject（16 字节）" as Robj {
+  +type : 4 bit
+  +encoding : 4 bit
+  +lru/ldt : 24 bit
+  +refcount : int（4 字节）
+  +ptr : void *（8 字节）
+}
+
+enum "type（TYPE 输出）" as Type {
+  OBJ_STRING
+  OBJ_LIST
+  OBJ_SET
+  OBJ_ZSET
+  OBJ_HASH
+  OBJ_STREAM
+}
+
+enum "encoding（OBJECT ENCODING 输出）" as Encoding {
+  OBJ_ENCODING_INT
+  OBJ_ENCODING_EMBSTR
+  OBJ_ENCODING_RAW
+  OBJ_ENCODING_QUICKLIST
+  OBJ_ENCODING_LISTPACK
+  OBJ_ENCODING_INTSET
+  OBJ_ENCODING_HT
+  OBJ_ENCODING_SKIPLIST
+  OBJ_ENCODING_STREAM
+}
+
+interface "底层数据结构" as Structures {
+  SDS
+  Quicklist
+  Listpack
+  Dict / Hashtable
+  Intset
+  Skiplist
+}
+
+Robj --> Type : type 是稳定的逻辑类型
+Robj --> Encoding : encoding 是可变的物理编码
+Robj --> Structures : ptr 指向底层结构
+Type ..> Encoding : 一个 type 可对应多个 encoding
+
+note right of Robj
+  type 与 encoding 分离：
+  TYPE 命令看 type，OBJECT ENCODING 看 encoding
+  编码随数据规模与版本切换，且升级不可逆
+end note
+
+note bottom of Robj
+  refcount：引用计数，归零时回收对象与底层结构
+  lru/ldt：LRU 时间戳或 LFU 频率，配合内存淘汰
+end note
+
+@enduml

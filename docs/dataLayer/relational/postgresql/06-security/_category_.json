@@ -1,0 +1,10 @@
+{
+  "label": "06 · 安全与权限",
+  "position": 6,
+  "collapsed": false,
+  "link": {
+    "type": "generated-index",
+    "title": "安全与权限",
+    "description": "角色、权限、认证、行级安全和连接安全。"
+  }
+}

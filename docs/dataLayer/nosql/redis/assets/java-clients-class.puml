@@ -1,0 +1,53 @@
+@startuml
+title Redis Java 客户端与 Spring Data Redis 抽象（示意）
+skinparam classAttributeIconSize 0
+
+interface RedisConnectionFactory {
+  +getConnection()
+}
+interface RedisConnection {
+  +set()
+  +get()
+  +del()
+}
+class LettuceConnectionFactory
+class JedisConnectionFactory
+class RedisTemplate {
+  +opsForValue()
+  +opsForHash()
+  +execute()
+}
+class StringRedisTemplate
+interface RedisSerializer {
+  +serialize()
+  +deserialize()
+}
+
+interface RedisClient {
+  +connect()
+}
+class Jedis
+class LettuceClient
+interface RedissonClient {
+  +getLock()
+  +getBucket()
+}
+interface RLock {
+  +tryLock()
+  +unlock()
+}
+
+RedisTemplate --> RedisConnectionFactory : 通过工厂取连接
+RedisTemplate --> RedisSerializer : key/value 序列化
+StringRedisTemplate --|> RedisTemplate
+RedisConnectionFactory ..> RedisConnection : 创建
+LettuceConnectionFactory ..|> RedisConnectionFactory
+JedisConnectionFactory ..|> RedisConnectionFactory
+LettuceConnectionFactory --> LettuceClient : 封装
+JedisConnectionFactory --> Jedis : 封装
+
+RedisClient <|.. Jedis
+RedisClient <|.. LettuceClient
+RedisClient <|.. RedissonClient
+RedissonClient --> RLock : 分布式对象
+@enduml

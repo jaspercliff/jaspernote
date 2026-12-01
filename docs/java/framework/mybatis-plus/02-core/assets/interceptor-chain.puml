@@ -1,0 +1,84 @@
+@startuml
+' MyBatis-Plus 插件链：原生 Interceptor + InnerInterceptor
+skinparam classAttributeIconSize 0
+skinparam backgroundColor #FFFFFF
+skinparam arrowColor #555555
+
+interface Interceptor {
+  + Object intercept(Invocation invocation)
+  + Object plugin(Object target)
+}
+class MybatisPlusInterceptor {
+  - List<InnerInterceptor> interceptors
+  + void addInnerInterceptor(InnerInterceptor interceptor)
+}
+interface InnerInterceptor {
+  + boolean beforeQuery(...)
+  + void beforeUpdate(...)
+}
+class TenantLineInnerInterceptor {
+  - TenantLineHandler tenantLineHandler
+}
+class DynamicTableNameJsqlParserInnerInterceptor {
+  - TableNameHandler tableNameHandler
+}
+class DataPermissionInterceptor {
+  - DataPermissionHandler dataPermissionHandler
+}
+class OptimisticLockerInnerInterceptor
+class BlockAttackInnerInterceptor
+class PaginationInnerInterceptor {
+  - DbType dbType
+  - Long maxLimit
+  - boolean overflow
+}
+class SqlCostInterceptor {
+  - AtomicLong count
+  - AtomicLong totalCostMillis
+}
+interface Executor
+
+Interceptor <|.. MybatisPlusInterceptor
+Interceptor <|.. SqlCostInterceptor
+MybatisPlusInterceptor o-- InnerInterceptor : 按添加顺序执行
+InnerInterceptor <|.. TenantLineInnerInterceptor
+InnerInterceptor <|.. DynamicTableNameJsqlParserInnerInterceptor
+InnerInterceptor <|.. DataPermissionInterceptor
+InnerInterceptor <|.. OptimisticLockerInnerInterceptor
+InnerInterceptor <|.. BlockAttackInnerInterceptor
+InnerInterceptor <|.. PaginationInnerInterceptor
+MybatisPlusInterceptor ..> Executor : @Intercepts 代理
+SqlCostInterceptor ..> Executor : @Intercepts 代理
+
+note right of TenantLineInnerInterceptor
+  SQL 改写类：追加 tenant_id
+  @InterceptorIgnore(tenantLine=true) 可绕过
+end note
+note right of DynamicTableNameJsqlParserInnerInterceptor
+  SQL 改写类：逻辑表 → 物理表
+  3.5.9+ 依赖 mybatis-plus-jsqlparser
+end note
+note right of DataPermissionInterceptor
+  SQL 改写类：按 Mapper 追加权限条件
+  @InterceptorIgnore(dataPermission=true) 可绕过
+end note
+note right of OptimisticLockerInnerInterceptor
+  updateById / update(entity, wrapper)
+  校验 version 并 +1
+end note
+note right of BlockAttackInnerInterceptor
+  防无 WHERE 全表更新与删除
+end note
+note right of PaginationInnerInterceptor
+  必须放最后：先改写 SQL 再 count/limit
+  否则总数与分页范围错误
+end note
+note bottom of MybatisPlusInterceptor
+  自身是原生 Interceptor
+  内部责任链按顺序调用 InnerInterceptor
+end note
+note bottom of SqlCostInterceptor
+  原生插件统计 SQL 次数与耗时
+  与 MP 插件共存、互不替代
+end note
+@enduml

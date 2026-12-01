@@ -4,7 +4,7 @@ Exporter 负责从某个系统获取运行数据，并将其转换成 Prometheus
 
 Prometheus 通过 HTTP 拉取指标，通常是访问：
 
-http://目标地址:端口/metrics
+`http://目标地址:端口/metrics`
 
 
 但不是所有系统都原生支持 Prometheus 格式。

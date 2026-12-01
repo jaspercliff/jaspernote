@@ -1,0 +1,10 @@
+{
+  "label": "02 · SQL 与数据类型",
+  "position": 2,
+  "collapsed": false,
+  "link": {
+    "type": "generated-index",
+    "title": "SQL 与数据类型",
+    "description": "基础 SQL、对象管理、数据类型和 Identity 主键。"
+  }
+}

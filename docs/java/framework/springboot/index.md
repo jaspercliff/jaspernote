@@ -14,3 +14,4 @@
 - [springboot集成freemarker](integration/freemarker.md)
 - [springboot日志logback](integration/logback.md)
 - [springboot集成mybatis](integration/mybatis.md)
+- [springboot集成spring security](integration/security.md)

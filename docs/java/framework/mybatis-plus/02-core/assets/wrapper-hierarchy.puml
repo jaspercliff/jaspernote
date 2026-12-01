@@ -1,0 +1,98 @@
+@startuml
+' MyBatis-Plus Wrapper 家族类图
+skinparam classAttributeIconSize 0
+skinparam backgroundColor #FFFFFF
+skinparam arrowColor #555555
+
+interface Wrapper<T> {
+  + String getCustomSqlSegment()
+  + String getSqlSegment()
+  + Map getParamNameValuePairs()
+}
+interface Compare<Children, R> {
+  + Children eq(...)
+  + Children ne(...)
+  + Children gt(...)
+  + Children ge(...)
+  + Children lt(...)
+  + Children le(...)
+  + Children like(...)
+  + Children in(...)
+  + Children between(...)
+}
+interface Nested<Children> {
+  + Children nested(...)
+}
+interface Func<Children, R> {
+  + Children func(...)
+}
+interface Query<Children, R> {
+  + Children select(...)
+}
+interface Update<Children, R> {
+  + Children set(...)
+  + Children setSql(...)
+  + Children setIncrBy(...)
+}
+abstract class AbstractWrapper<T, Children, R> {
+  # String sqlSegment
+  # Map paramNameValuePairs
+  + Children apply(String sql, Object... values)
+  + Children last(String sql)
+  + Children exists(String sql)
+  + Children orderBy(...)
+  + Children groupBy(...)
+  + Children having(...)
+}
+abstract class AbstractLambdaWrapper<T, Children, R> {
+  # String columnToString(SFunction column)
+}
+class QueryWrapper<T> {
+  - Class<T> entityClass
+}
+class LambdaQueryWrapper<T> {
+  - Class<T> entityClass
+}
+class UpdateWrapper<T> {
+  - Class<T> entityClass
+}
+class LambdaUpdateWrapper<T> {
+  - Class<T> entityClass
+}
+
+Wrapper <|.. AbstractWrapper
+AbstractWrapper ..|> Compare
+AbstractWrapper ..|> Nested
+AbstractWrapper ..|> Func
+AbstractWrapper <|-- AbstractLambdaWrapper
+AbstractWrapper <|-- QueryWrapper
+AbstractLambdaWrapper <|-- LambdaQueryWrapper
+AbstractWrapper <|-- UpdateWrapper
+AbstractLambdaWrapper <|-- LambdaUpdateWrapper
+QueryWrapper ..|> Query
+LambdaQueryWrapper ..|> Query
+UpdateWrapper ..|> Update
+LambdaUpdateWrapper ..|> Update
+QueryWrapper o-- Wrapper : 子查询条件
+UpdateWrapper o-- Wrapper : 更新条件
+
+note right of QueryWrapper
+  字符串列名
+  适合子查询/聚合/动态列
+  拼错列名运行期才报错
+end note
+note right of LambdaQueryWrapper
+  MpUser::getAge 方法引用
+  编译期校验、重构安全
+  依赖 -parameters
+end note
+note right of UpdateWrapper
+  set / setSql / setIncrBy
+  与 WHERE 条件共存
+end note
+note bottom of AbstractWrapper
+  condition 布尔开关决定是否拼接
+  apply/last/exists/inSql 直接拼 SQL
+  只放可信常量，外部值用 {0}
+end note
+@enduml

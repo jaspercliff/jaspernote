@@ -1,0 +1,59 @@
+@startuml
+title Quicklist 与 Listpack 结构类图
+
+skinparam backgroundColor #FFFFFF
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F5F8FC
+skinparam classBorderColor #3B5566
+skinparam classFontColor #1A2A36
+skinparam arrowColor #3B5566
+skinparam noteBackgroundColor #FFF8E1
+skinparam noteBorderColor #C9A227
+
+class "quicklist" as Quicklist {
+  +head : quicklistNode *
+  +tail : quicklistNode *
+  +count : 全部元素数
+  +len : 节点数
+  +fill : 节点大小限制
+  +compress : 压缩深度
+}
+
+class "quicklistNode" as Node {
+  +prev : quicklistNode *
+  +next : quicklistNode *
+  +entry : listpack *
+  +sz : listpack 字节大小
+  +count : 元素个数
+}
+
+class "listpack" as Listpack {
+  +total_bytes : 总字节数
+  +num_elements : 元素个数
+  +entries[] : 紧凑 entry 序列
+}
+
+class "entry" as Entry {
+  +encoding : 编码类型与长度
+  +data : 实际数据
+  +backlen : 本 entry 总字节长度（置于末尾）
+}
+
+Quicklist *-- Node : 双向链表 head/tail
+Node --> Node : prev/next 双向指针
+Node *-- Listpack : entry 指向连续内存
+Listpack "1" *-- "0..*" Entry : 顺序排列
+
+note right of Quicklist
+  设计取舍：
+  外层双向链表 → 两端 push/pop O(1)
+  内层 listpack → 连续内存、省空间
+  索引访问仍需遍历节点，O(N)
+end note
+
+note bottom of Entry
+  backlen 放在末尾，向前遍历时直接读它定位前一 entry
+  相比 ziplist 的 prevlen，彻底避免级联更新
+end note
+
+@enduml

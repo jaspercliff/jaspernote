@@ -1,0 +1,10 @@
+{
+  "label": "03 · 高级 SQL 与编程",
+  "position": 3,
+  "collapsed": false,
+  "link": {
+    "type": "generated-index",
+    "title": "高级 SQL 与编程",
+    "description": "JSONB、数组、视图、函数、过程和触发器。"
+  }
+}

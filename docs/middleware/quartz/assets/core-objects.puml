@@ -1,0 +1,57 @@
+@startuml quartz-core-objects
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+title Quartz 核心对象关系
+
+class Job <<interface>> {
+  +execute(context: JobExecutionContext): void
+}
+
+class JobDetail {
+  -key: JobKey
+  -jobClass: Class
+  -jobDataMap: JobDataMap
+  -durable: boolean
+  -requestsRecovery: boolean
+}
+
+class JobKey {
+  -name: String
+  -group: String
+}
+
+class JobDataMap {
+  +getString(key: String): String
+  +getIntValue(key: String): int
+}
+
+class Trigger {
+  -key: TriggerKey
+  -jobKey: JobKey
+  -jobDataMap: JobDataMap
+}
+
+class JobExecutionContext {
+  -fireTime: Date
+  -scheduledFireTime: Date
+  -nextFireTime: Date
+  +getMergedJobDataMap(): JobDataMap
+}
+
+class Scheduler {
+  +scheduleJob(job, trigger): Date
+  +triggerJob(key: JobKey): void
+  +interruptJob(key: JobKey): boolean
+  +getJobKeys(matcher): Set
+}
+
+Job <|.. JobDetail : jobClass 实现
+JobDetail "1" *-- "1" JobKey
+JobDetail "1" *-- "1" JobDataMap
+Trigger "N" --> "1" JobDetail : forJob
+Trigger "1" *-- "1" JobDataMap
+Scheduler "1" o-- "N" JobDetail
+Scheduler "1" o-- "N" Trigger
+JobExecutionContext ..> JobDetail : 读取
+JobExecutionContext ..> Trigger : 读取
+@enduml

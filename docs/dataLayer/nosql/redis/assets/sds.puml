@@ -1,0 +1,58 @@
+@startuml
+title SDS 结构类图（Redis 7/8）
+
+skinparam backgroundColor #FFFFFF
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F5F8FC
+skinparam classBorderColor #3B5566
+skinparam classFontColor #1A2A36
+skinparam arrowColor #3B5566
+skinparam noteBackgroundColor #FFF8E1
+skinparam noteBorderColor #C9A227
+
+class "sdshdr8" as Header {
+  +len : uint8
+  +alloc : uint8
+  +flags : unsigned char
+  +buf[] : char
+}
+
+class "SDS 字符串" as SDS {
+  +len : 已用字节数（O(1) 读取）
+  +alloc : 已分配字节数
+  +flags : 低 3 位记录 header 类型
+  +buf[] : 连续字节数组，二进制安全
+}
+
+class "redisObject" as Robj {
+  +type : 4 bit
+  +encoding : 4 bit
+  +ptr : 指向 SDS
+}
+
+enum "Header 类型" as HeaderType {
+  sdshdr8 : len < 256B
+  sdshdr16 : len < 64KB
+  sdshdr32 : len < 4GB
+  sdshdr64 : len >= 4GB
+}
+
+Robj --> SDS : ptr 指向
+SDS *-- Header : 连续内存，指针前移可定位 header
+Header ..> HeaderType : flags 选择
+
+note right of SDS
+  空间预分配：
+  len < 1KB → alloc = 2*len
+  len >= 1KB → alloc = len + 1KB
+
+  惰性释放：
+  缩短时不回收多余空间，留待复用
+end note
+
+note bottom of Header
+  buf 末尾保留 '\0' 以兼容 C 函数
+  但字符串长度按 len 判定，不按 '\0'
+end note
+
+@enduml

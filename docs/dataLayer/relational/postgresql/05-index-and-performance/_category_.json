@@ -1,0 +1,10 @@
+{
+  "label": "05 · 索引与性能",
+  "position": 5,
+  "collapsed": false,
+  "link": {
+    "type": "generated-index",
+    "title": "索引与性能",
+    "description": "索引设计、执行计划、慢查询和性能优化。"
+  }
+}

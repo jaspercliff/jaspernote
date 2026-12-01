@@ -1,0 +1,118 @@
+@startuml
+' Resilience4j 核心类图
+' 关系来源：resilience4J/umls/InMemoryCircuitBreakerRegistry.uml（IDE 源码扫描）
+' 与各 demo 的真实调用（DefaultDemo / CountBasedCircuitBreakerDemo / TestDecoController）
+skinparam classAttributeIconSize 0
+skinparam backgroundColor #FFFFFF
+skinparam arrowColor #555555
+
+package "core（公共契约）" {
+  interface Registry {
+  }
+  abstract class AbstractRegistry {
+  }
+}
+
+package "circuitbreaker（熔断器）" {
+  interface CircuitBreakerRegistry {
+  }
+  class InMemoryCircuitBreakerRegistry {
+  }
+  interface CircuitBreaker {
+  }
+  class CircuitBreakerConfig {
+  }
+}
+
+package "其他组件（同构 Registry + Config + 实例）" {
+  interface RetryRegistry
+  interface RateLimiterRegistry
+  interface BulkheadRegistry
+  interface ThreadPoolBulkheadRegistry
+  interface TimeLimiterRegistry
+
+  interface Retry
+  interface RateLimiter
+  interface Bulkhead
+  interface ThreadPoolBulkhead
+  interface TimeLimiter
+
+  class RetryConfig
+  class RateLimiterConfig
+  class BulkheadConfig
+  class ThreadPoolBulkheadConfig
+  class TimeLimiterConfig
+}
+
+class Decorators {
+}
+
+' —— 来自 InMemoryCircuitBreakerRegistry.uml 的四条真实关系 ——
+Registry <|-- CircuitBreakerRegistry
+Registry <|.. AbstractRegistry
+AbstractRegistry <|-- InMemoryCircuitBreakerRegistry
+CircuitBreakerRegistry <|.. InMemoryCircuitBreakerRegistry
+
+' —— 其余 Registry 同构 ——
+Registry <|-- RetryRegistry
+Registry <|-- RateLimiterRegistry
+Registry <|-- BulkheadRegistry
+Registry <|-- ThreadPoolBulkheadRegistry
+Registry <|-- TimeLimiterRegistry
+
+' —— Registry 按名创建 / 复用组件实例 ——
+InMemoryCircuitBreakerRegistry o-- CircuitBreaker : 按名创建或复用
+RetryRegistry o-- Retry : 按名创建或复用
+RateLimiterRegistry o-- RateLimiter : 按名创建或复用
+BulkheadRegistry o-- Bulkhead : 按名创建或复用
+ThreadPoolBulkheadRegistry o-- ThreadPoolBulkhead : 按名创建或复用
+TimeLimiterRegistry o-- TimeLimiter : 按名创建或复用
+
+' —— 配置类构造对应组件实例 ——
+CircuitBreakerConfig ..> CircuitBreaker : 构造入参
+RetryConfig ..> Retry : 构造入参
+RateLimiterConfig ..> RateLimiter : 构造入参
+BulkheadConfig ..> Bulkhead : 构造入参
+ThreadPoolBulkheadConfig ..> ThreadPoolBulkhead : 构造入参
+TimeLimiterConfig ..> TimeLimiter : 构造入参
+
+' —— 装饰器链 ——
+Decorators ..> CircuitBreaker : withCircuitBreaker
+Decorators ..> Retry : withRetry
+Decorators ..> RateLimiter : withRateLimiter
+Decorators ..> Bulkhead : withBulkhead
+Decorators ..> ThreadPoolBulkhead : withThreadPoolBulkhead
+Decorators ..> TimeLimiter : withTimeLimiter
+
+note right of Registry
+  公共契约：按名存取、默认配置、事件发布
+  读源码第一步
+end note
+
+note right of CircuitBreakerRegistry
+  在 Registry 之上定义熔断器专用接口
+  读源码第二步
+end note
+
+note right of AbstractRegistry
+  公共实现与扩展点
+  内部用 ConcurrentHashMap 按名缓存实例
+  读源码第三步
+end note
+
+note right of InMemoryCircuitBreakerRegistry
+  内存存储的具体实现
+  读源码第四步（见 readme.md）
+end note
+
+note bottom of CircuitBreaker
+  三态：CLOSED / OPEN / HALF_OPEN
+  状态机详见《熔断器》笔记
+end note
+
+note bottom of Decorators
+  ofSupplier / ofCompletionStage 起链
+  withRetry 放内层、withFallback 放最外层
+  真实用法见 TestDecoController
+end note
+@enduml

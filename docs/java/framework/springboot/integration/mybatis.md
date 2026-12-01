@@ -36,7 +36,7 @@
 
 当调用 mapper 的方法时，最终会执行到SqlSessionUtils的getSqlSession方法
 
-- [SqlSessionUtils](/java/framework/mybatis/sourceCode/mybatis-spring/SqlSessionUtils.md)
+- [SqlSessionUtils](docs/java/framework/mybatis/05-source/mybatis-spring/SqlSessionUtils.md)
 
 尝试从 Spring 当前线程的事务中获取一个已存在的 SqlSessionHolder,如果没有，就会新建一个sqlSession
 ![img.png](../assets/img.png)

@@ -1,0 +1,10 @@
+{
+  "label": "04 · 事务与并发",
+  "position": 4,
+  "collapsed": false,
+  "link": {
+    "type": "generated-index",
+    "title": "事务与并发",
+    "description": "ACID、MVCC、事务隔离级别、锁和死锁。"
+  }
+}
