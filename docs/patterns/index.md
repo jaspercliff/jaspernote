@@ -22,6 +22,7 @@ sidebar_position: 1
 该模式涉及到如何组合类和对象以获得更大的结构。
 
 - [代理模式](./structural/proxy.md)
+- [装饰器模式](./structural/decorator.md)
 
 ## 行为型 Behavioral
 
@@ -46,7 +47,6 @@ sidebar_position: 1
    - 适配器模式（Adapter）
    - 桥接模式（Bridge）
    - 组合模式（Composite）
-   - 装饰器模式（Decorator）
    - 外观模式（Facade）
    - 享元模式（Flyweight）
 

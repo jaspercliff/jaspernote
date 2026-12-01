@@ -60,7 +60,7 @@ Listpack 是一段连续内存，每个 entry 的布局是：
 - `data`：实际数据。
 - `backlen`：本 entry 的总字节长度，放在**末尾**。
 
-`backlen` 放在末尾是 Listpack 相比 ziplist 的关键改进：从后往前遍历时，先读末尾的 backlen 就能知道前一个 entry 的起点，避免了 ziplist 的级联更新问题。ziplist 用 `prevlen` 记录前一个 entry 的长度，当前一个 entry 从 <254 字节增长到 ≥254 字节时，prevlen 要从 1 字节变 5 字节，连锁导致后续所有 entry 都要改——这就是著名的**级联更新**。Listpack 的 backlen 描述的是自己，插入/修改不影响邻居，彻底消除了这个问题。
+`backlen` 放在末尾是 Listpack 相比 ziplist 的关键改进：从后往前遍历时，先读末尾的 backlen 就能知道前一个 entry 的起点，避免了 ziplist 的级联更新问题。ziplist 用 `prevlen` 记录前一个 entry 的长度，当前一个 entry 从 &lt;254 字节增长到 ≥254 字节时，prevlen 要从 1 字节变 5 字节，连锁导致后续所有 entry 都要改——这就是著名的**级联更新**。Listpack 的 backlen 描述的是自己，插入/修改不影响邻居，彻底消除了这个问题。
 
 ## 关键配置
 
